@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Portofolio | Web Dev Pemula — Tool Downloader</title>
+  <meta name="description" content="Portofolio" />
+  <meta name="color-scheme" content="light dark" />
+
+  <style>
+    :root{
+      --bg: #0b1020;
+      --card: #121833;
+      --text: #eaf2ff;
+      --muted: #a9b3c9;
+      --brand: #3b82f6; /* biru */
+      --brand-2:#22d3ee; /* cyan */
+      --ring: rgba(59,130,246,.35);
+      --ok:#10b981; --warn:#f59e0b; --err:#ef4444;
+      --shadow: 0 10px 30px rgba(2,6,23,.35);
+      --radius: 16px;
+      --maxw: 1200px;
+    }
+    :root.light {
+      --bg:#f6f8ff; --card:#ffffff; --text:#0b1020; --muted:#52607a;
+      --shadow: 0 10px 30px rgba(2,6,23,.08);
+      --ring: rgba(59,130,246,.25);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font: 16px/1.6 system-ui, -apple-system, Segoe UI, Roboto, Inter, "Helvetica Neue", Arial, Noto Sans, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--text); background: radial-gradient(1200px 600px at 10% -10%, rgba(59,130,246,.25), transparent 60%),
+                          radial-gradient(1200px 600px at 110% 10%, rgba(34,211,238,.18), transparent 60%),
+                          var(--bg);
+      letter-spacing:.2px;
+    }
+    a{color:inherit; text-decoration:none}
+    img{max-width:100%; display:block}
+
+    /* Layout */
+    .container{max-width:var(--maxw); margin-inline:auto; padding: 0 20px}
+    header{
+      position:sticky; top:0; z-index:50; backdrop-filter:saturate(1.2) blur(10px);
+      background: color-mix(in oklab, var(--bg), transparent 10%);
+      border-bottom:1px solid color-mix(in oklab, var(--text), transparent 90%);
+    }
+    .nav{display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:64px}
+    .brand{display:flex; align-items:center; gap:10px; font-weight:700}
+    .badge{font-weight:600; font-size:12px; padding:2px 8px; border-radius:999px; background:color-mix(in oklab, var(--brand), transparent 85%); color:var(--brand)}
+    .navlinks{display:flex; gap:18px; align-items:center}
+    .navlinks a{opacity:.85}
+    .navlinks a:hover{opacity:1}
+    .btn, button{
+      appearance:none; border:1px solid color-mix(in oklab, var(--text), transparent 85%);
+      background: linear-gradient(180deg, color-mix(in oklab, var(--card), transparent 0%), color-mix(in oklab, var(--card), transparent 6%));
+      color:var(--text); padding:10px 14px; border-radius:12px; cursor:pointer;
+      box-shadow: var(--shadow); transition:.2s transform, .2s box-shadow, .2s background;
+    }
+    .btn:hover{transform: translateY(-1px)}
+    .btn.primary{border-color: transparent; background: linear-gradient(135deg, var(--brand), var(--brand-2)); color:#fff}
+    .btn.ghost{background: transparent; box-shadow:none}
+
+    /* Mobile menu */
+    .menu-btn{display:none}
+    @media (max-width: 800px){
+      .menu-btn{display:inline-flex}
+      .navlinks{position:fixed; inset:64px 0 auto 0; background:var(--bg);
+        border-bottom:1px solid color-mix(in oklab, var(--text), transparent 90%);
+        display:none; padding:16px 20px}
+      .navlinks.open{display:flex; flex-direction:column; gap:12px}
+    }
+
+    /* Sections */
+    section{padding: 64px 0}
+    .hero{padding: 72px 0 48px}
+    .hero .wrap{display:grid; grid-template-columns: 1.2fr .8fr; gap:28px; align-items:center}
+    .chip{display:inline-flex; align-items:center; gap:8px; padding:6px 10px; border-radius:999px;
+      background: color-mix(in oklab, var(--brand), transparent 88%); color: var(--brand); font-weight:600; font-size:14px}
+    h1{font-size: clamp(28px, 5vw, 44px); line-height:1.15; margin:12px 0}
+    p.lead{font-size: clamp(16px, 2.5vw, 18px); color:var(--muted); margin: 6px 0 18px}
+    .cta{display:flex; gap:12px; flex-wrap:wrap}
+
+    .card{
+      background: var(--card);
+      border:1px solid color-mix(in oklab, var(--text), transparent 92%);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .grid{display:grid; gap:16px}
+    .grid.cols-3{grid-template-columns: repeat(3, 1fr)}
+    .grid.cols-2{grid-template-columns: repeat(2, 1fr)}
+    @media (max-width: 900px){ .hero .wrap{grid-template-columns:1fr} .grid.cols-3{grid-template-columns: repeat(2,1fr)} }
+    @media (max-width: 640px){ .grid.cols-3, .grid.cols-2{grid-template-columns: 1fr} }
+
+    .skill{display:flex; justify-content:space-between; align-items:center; gap:12px}
+    .meter{height:10px; background: color-mix(in oklab, var(--text), transparent 90%); border-radius:999px; overflow:hidden; flex:1}
+    .meter > i{display:block; height:100%; background: linear-gradient(90deg, var(--brand), var(--brand-2))}
+
+    .project{display:flex; flex-direction:column; gap:10px}
+    .project h3{margin:0}
+    .project .tags{display:flex; gap:6px; flex-wrap:wrap}
+    .tag{font-size:12px; padding:4px 8px; border-radius:999px; background: color-mix(in oklab, var(--text), transparent 90%); color: var(--text)}
+    .tool-form{display:grid; gap:12px}
+    .input{
+      display:flex; align-items:center; gap:8px; background: var(--card); border:1px solid color-mix(in oklab, var(--text), transparent 88%);
+      padding:10px 12px; border-radius:12px; box-shadow: var(--shadow)
+    }
+    .input input{
+      flex:1; border:none; outline:none; background:transparent; color:var(--text); font-size:16px
+    }
+    .note{font-size:13px; color:var(--muted)}
+    .status{font-weight:600; font-size:14px}
+    .status.ok{color:var(--ok)} .status.warn{color:var(--warn)} .status.err{color:var(--err)}
+
+    footer{padding:32px 0 48px; color:var(--muted); border-top:1px solid color-mix(in oklab, var(--text), transparent 90%)}
+
+    /* Tiny motion helpers */
+    .fade-in{opacity:0; transform: translateY(8px); animation: in .6s ease forwards}
+    .fade-in:nth-child(2){animation-delay:.08s}
+    .fade-in:nth-child(3){animation-delay:.12s}
+    @keyframes in{to{opacity:1; transform:none}}
+    .ring:focus-within{outline:2px solid var(--ring); outline-offset:2px; border-color: transparent}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand" aria-label="Brand">
+        <svg width="28" height="28" viewBox="0 0 24 24" role="img" aria-hidden="true">
+          <path fill="currentColor" d="M12 2l2.4 4.9L20 8l-4 3.9L17 18l-5-2.6L7 18l1-6.1L4 8l5.6-1.1z"/>
+        </svg>
+        <span> Fransisco Dave Septiano Ramadan</span>
+        <span class="badge">Web Developer</span>
+      </div>
+
+      <nav>
+        <button class="menu-btn btn ghost" aria-label="Buka menu" id="menuBtn">☰</button>
+        <div class="navlinks" id="navlinks">
+          <a href="#about">Tentang</a>
+          <a href="#skills">Skills</a>
+          <a href="#projects">Proyek</a>
+          <a href="#tools">Tool Hub</a>
+          <button id="theme" class="btn ghost" aria-pressed="false" title="Toggle theme">🌓</button>
+          <a class="btn primary" href="#contact">Kontak</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container wrap">
+        <div class="fade-in">
+          <span class="chip">👋 Halo! Saya Fransisco Dave Septiano Ramadan</span>
+          <h1>Membangun Website yang Cepat, Rapi, berguna dan <span style="background:linear-gradient(90deg,var(--brand),var(--brand-2)); -webkit-background-clip:text; color:transparent;">Responsif</span>.</h1>
+          <p class="lead">Saya adalah seorang siswa di SMK Negri 1 Sekar, Saya pernah mendapatkan<strong>Sertifikat SQL</strong> dan saat ini mengerjakan proyek <strong>Website Tool</strong>Yang responsif dan menarik</p>
+          <div class="cta">
+            <a class="btn primary" href="#projects">Lihat Proyek</a>
+            <a class="btn ghost" href="#certificate">Sertifikat</a>
+          </div>
+        </div>
+        <div class="fade-in">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about">
+      <div class="container grid cols-2">
+        <div class="card fade-in">
+          <h2 style="margin:0 0 8px">Tentang Saya</h2>
+          <p>Saya tertarik pada pengembangan web front-end sederhana. Fokus pada performa, aksesibilitas, dan pengalaman pengguna. Saat ini saya membangun <em>Website Tool</em> untuk memudahkan pengguna</p>
+          <ul class="note">
+            <li>Stack: HTML, CSS, JavaScript (Vue,react), dasar Git.</li>
+            <li>Belajar back-end bertahap (API, keamanan, rate limit).</li>
+            <li>Terbuka kolaborasi proyek open-source kecil.</li>
+          </ul>
+        </div>
+        <div class="grid fade-in">
+          <div class="card">
+            <h3 style="margin-top:0">Sertifikat</h3>
+            <p id="certificate"><strong>Certificate: SQL</strong> — dasar SELECT/INSERT/UPDATE/DELETE, JOIN, agregasi, normalisasi sederhana.</p>
+            <a href='https://postimg.cc/v4w5KFmp' target='_blank'><img src='https://i.postimg.cc/v4w5KFmp/mimo-certificates-145-page-0001.jpg' border='0' alt='mimo-certificates-145-page-0001'/></a>
+            <p class="note"></p>
+          </div>
+          <div class="card">
+            <h3 style="margin-top:0">Kontak</h3>
+            <p id="contact">Email: <a href="mailto:fransisco.dave.septiano.ramadan@gmail.com">fransisco.dave.septiano.ramadan@gmail.com</a> • GitHub: <a href="https://github.com/Unknown-Dev7" rel="nofollow">github.com/Unknown-Dev7</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section id="skills">
+      <div class="container">
+        <h2 class="fade-in" style="margin:0 0 12px">Skills</h2>
+        <div class="grid cols-3">
+          <div class="card skill fade-in">
+            <span>HTML</span>
+            <div class="meter ring" aria-label="HTML level"><i style="width:88%"></i></div>
+          </div>
+          <div class="card skill fade-in">
+            <span>CSS</span>
+            <div class="meter ring" aria-label="CSS level"><i style="width:78%"></i></div>
+          </div>
+          <div class="card skill fade-in">
+            <span>JavaScript</span>
+            <div class="meter ring" aria-label="JS level"><i style="width:70%"></i></div>
+          </div>
+          <div class="card skill fade-in">
+            <span>SQL (Certified)</span>
+            <div class="meter ring" aria-label="SQL level"><i style="width:72%"></i></div>
+          </div>
+          <div class="card skill fade-in">
+            <span>UI/UX</span>
+            <div class="meter ring" aria-label="UI level"><i style="width:65%"></i></div>
+          </div>
+          <div class="card skill fade-in">
+            <span>Git</span>
+            <div class="meter ring" aria-label="Git level"><i style="width:60%"></i></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="projects">
+      <div class="container">
+        <h2 class="fade-in" style="margin:0 0 12px">Proyek</h2>
+        <div class="grid cols-3">
+          <article class="card project fade-in">
+            <h3>Tool Downloader (WIP)</h3>
+            <p class="note">Antarmuka sederhana untuk menempelkan URL dan meneruskan ke service eksternal (sementara). Rencana: build serverless proxy & queue.</p>
+            <div class="tags">
+              <span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">JS</span><span class="tag">A11y</span>
+            </div>
+          </article>
+
+          <article class="card project fade-in">
+            <h3>Website kenang kenangan kelas 9C</h3>
+            <p class="note">Website kenang kenangan berbasis html,css,dan js</p>
+            <div class="tags"><span class="tag">Responsive</span><span class="tag">No-Framework</span></div>
+          </article>
+
+          <article class="card project fade-in">
+            <h3>Remake Q.C.T Group</h3>
+            <p class="note">Membuat ulang website agar menjadi menarik dan responsif</p>
+            <div class="tags"><span class="tag">No-Framework</span></div>
+            
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- TOOL HUB -->
+   
+ 
+            </form>
+          </div>
+
+
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <div class="grid cols-2">
+      <p>© <span id="year"></span> FrDev</p>
+      <p style="text-align:right">Mode: <span id="modeLabel">Gelap</span> • <a href="#top">Kembali ke atas ↑</a></p>
+    </div>
+  </footer>
+
+  <script>
+    // -- Theme (persist to localStorage)
+    const html = document.documentElement;
+    const themeBtn = document.getElementById('theme');
+    const modeLabel = document.getElementById('modeLabel');
+    const saved = localStorage.getItem('theme') || 'dark';
+    if(saved === 'light'){ html.classList.add('light'); modeLabel.textContent = 'Terang'; }
+
+    function toggleTheme(){
+      html.classList.toggle('light');
+      const isLight = html.classList.contains('light');
+      localStorage.setItem('theme', isLight ? 'light' : 'dark');
+      themeBtn.setAttribute('aria-pressed', String(isLight));
+      modeLabel.textContent = isLight ? 'Terang' : 'Gelap';
+    }
+    themeBtn.addEventListener('click', toggleTheme);
+
+    // -- Mobile menu
+    const menuBtn = document.getElementById('menuBtn');
+    const navlinks = document.getElementById('navlinks');
+    menuBtn.addEventListener('click', ()=>{
+      navlinks.classList.toggle('open');
+      menuBtn.setAttribute('aria-expanded', navlinks.classList.contains('open'));
+    });
+    navlinks.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>navlinks.classList.remove('open')));
+
+    // -- Smooth scroll for in-page links (basic)
+    document.querySelectorAll('a[href^="#"]').forEach(a=>{
+      a.addEventListener('click', (e)=>{
+        const id = a.getAttribute('href').slice(1);
+        const el = document.getElementById(id);
+        if(el){ e.preventDefault(); el.scrollIntoView({behavior:'smooth', block:'start'}); }
+      });
+    });
+
+    // -- Footer year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // -- ERD modal (simple inline prompt)
+    document.getElementById('showERD')?.addEventListener('click', ()=>{
+      alert(
+`ERD (Sederhana):
+  tables:
+    downloads(id PK, url, platform, status, created_at)
+    events(id PK, download_id FK -> downloads.id, type, meta, created_at)
+  rel: downloads 1 - n events`
+      );
+    });
+
+    // -- Tool demo logic
+    const form = document.getElementById('toolForm');
+    const urlInput = document.getElementById('url');
+    const platformSel = document.getElementById('platform');
+    const statusEl = document.getElementById('status');
+
+    // Set external endpoints (placeholder). Ganti ke punyamu.
+    const endpoints = {
+      yt: 'https://youtubedown.example.com/?url=',
+      fb: 'https://fbdown.example.com/?url=',
+      tt: 'https://tiktokdown.example.com/?url=',
+      ig: 'https://instadown.example.com/?url='
+    };
+
+    function detectPlatform(u){
+      try{
+        const h = new URL(u).hostname.replace('www.','');
+        if(/youtube\.com|youtu\.be/.test(h)) return 'yt';
+        if(/facebook\.com|fb\.watch/.test(h)) return 'fb';
+        if(/tiktok\.com/.test(h)) return 'tt';
+        if(/instagram\.com|ig\.me/.test(h)) return 'ig';
+        return 'auto';
+      }catch{ return 'auto'; }
+    }
+
+    function setStatus(text, type='warn'){
+      statusEl.textContent = text;
+      statusEl.className = 'status ' + type;
+    }
+
+    form.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const v = urlInput.value.trim();
+      if(!v){ setStatus('URL belum diisi.', 'err'); urlInput.focus(); return; }
+      let parsed;
+      try{ parsed = new URL(v); }catch{ setStatus('URL tidak valid. Contoh: https://example.com/...', 'err'); return; }
+
+      const chosen = platformSel.value === 'auto' ? detectPlatform(v) : platformSel.value;
+      if(chosen === 'auto'){ setStatus('Platform tidak terdeteksi. Pilih manual.', 'warn'); return; }
+
+      // Redirect to third-party endpoint (placeholder)
+      const endpoint = endpoints[chosen];
+      if(!endpoint){ setStatus('Endpoint belum diset untuk platform ini.', 'err'); return; }
+
+      setStatus('Mengalihkan ke layanan pihak ketiga…', 'ok');
+      // Kamu bisa mengganti window.open ke window.location.href jika ingin mengganti tab sekarang.
+      window.open(endpoint + encodeURIComponent(v), '_blank', 'noopener');
+    });
+
+    // Shortcut buttons
+    function hookShortcut(id, key){
+      const el = document.getElementById(id);
+      el?.addEventListener('click', (e)=>{
+        e.preventDefault();
+        setStatus('Buka layanan ' + key.toUpperCase() + ' (placeholder).', 'ok');
+        window.open(endpoints[key], '_blank', 'noopener');
+      });
+    }
+    hookShortcut('goYT','yt'); hookShortcut('goFB','fb'); hookShortcut('goTT','tt'); hookShortcut('goIG','ig');
+
+    // -- Prefers-color-scheme sync for first visit
+    if(!localStorage.getItem('theme')){
+      const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+      if(prefersLight){ html.classList.add('light'); modeLabel.textContent = 'Terang'; }
+    }
+  </script>
+</body>
+</html>
